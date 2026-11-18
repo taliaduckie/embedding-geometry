@@ -45,6 +45,8 @@
 # (TransformerLens 4.0 removed HookedTransformer; this uses the 3.x API.)
 
 # %%
+from scale_config import WORD_SETS, FRAMES
+
 import numpy as np
 import torch
 import matplotlib.pyplot as plt
@@ -82,31 +84,7 @@ SEED = 0
 # the intuition that "excellent but not amazing" reads fine. GPT-2 small places
 # them BELOW excellent when that tier is held out, so the default ties them:
 # when entailment intuition is uncertain, tie rather than guess. run both.
-WORD_SETS = {
-    "intensifier": [
-        ["okay", "fine"],
-        ["decent", "solid"],
-        ["good", "nice"],
-        ["great", "wonderful", "terrific", "awesome"],
-        ["excellent", "superb", "outstanding", "brilliant", "amazing", "incredible", "fantastic"],
-        ["perfect", "flawless"],
-    ],
-    "intensifier_7tier": [
-        ["okay", "fine"],
-        ["decent", "solid"],
-        ["good", "nice"],
-        ["great", "wonderful", "terrific", "awesome"],
-        ["excellent", "superb", "outstanding", "brilliant"],
-        ["amazing", "incredible", "fantastic"],
-        ["perfect", "flawless"],
-    ],
-    # valence spans two poles. if the model codes valence and extremeness
-    # separately, this path folds into a V and inflates tortuosity. if you run
-    # it, call the result a sentiment scale, not an intensifier scale.
-    "valence": [[w] for w in ["terrible", "awful", "bad", "poor", "mediocre", "okay",
-                              "decent", "good", "great", "excellent", "amazing",
-                              "fantastic", "perfect"]],
-}
+
 # (A, B) pairs to interpolate. the last is a control across the semantic gap.
 PAIRS = [("good", "excellent"), ("okay", "perfect"), ("good", "purple")]
 
@@ -134,20 +112,7 @@ else:
     device = "cpu"
 
 model = HookedTransformer.from_pretrained_no_processing(MODEL_NAME, device=device)
-if RANDOM_BASELINE:
-    torch.manual_seed(SEED)
-    model.init_weights()
-    # TransformerLens init_weights only redraws parameters named W_*. biases
-    # (b_Q, b_K, b_V, b_O, b_in, b_out, b_U) and LayerNorm scale/shift keep
-    # their PRETRAINED values, so the "untrained" model isn't. reset them.
-    with torch.no_grad():
-        for n, p in model.named_parameters():
-            if "W_" not in n:
-                p.fill_(1.0) if n.endswith(".w") else p.zero_()
-    n_bias = sum(1 for n, _ in model.named_parameters() if "W_" not in n)
-    print(f"RANDOM BASELINE: weights re-initialized, {n_bias} bias/LN params reset")
-
-N_LAYERS = model.cfg.n_layers
+_LAYERS = model.cfg.n_layers
 D = model.cfg.d_model
 N_POINTS = N_LAYERS + 1  # index 0 = embeddings, index k = output of block k-1
 SHOW_LAYERS = sorted({0, N_LAYERS // 4, N_LAYERS // 2, 3 * N_LAYERS // 4, N_LAYERS})
