@@ -40,3 +40,28 @@ if RANDOM_BASELINE:
     print(f"RANDOM BASELINE: weights re-initialized, {n_bias} bias/LN params reset")
 
 N
+
+# Frozen before the first held-out run. Directions and spans use FRAMES only.
+EVAL_FRAMES = [
+    "The craftsmanship of this chair is",
+    "After a week of use, I would say the camera is",
+    "As far as public transport goes, this route is",
+    "Judging by the final result, the renovation was",
+    "For a beginner, your technique is",
+    "Compared with our expectations, the delivery was",
+    "What we received from the supplier was",
+    "Despite the limited budget, the animation was",
+    "Having tested both options, I think this design is",
+    "According to the reviewers, the translation is",
+    "When it comes to accuracy, this instrument is",
+    "Given how little time they had, their work was",
+    "The quality of the stitching is",
+    "From a visitor's perspective, the exhibition is",
+    "If you ask the residents, the neighborhood is",
+    "Without considering the price, the furniture is",
+    "The way the team handled the emergency was",
+    "For everyday tasks, the battery life is",
+    "Taking everything into account, the workshop was",
+    "Although the packaging was plain, the product itself was",
+]
+assert len(EVAL_FRAMES) == 20 and not set(FRAMES) & set(EVAL_FRAMES)

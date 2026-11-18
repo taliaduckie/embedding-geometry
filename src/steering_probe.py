@@ -6,7 +6,7 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 from sklearn.linear_model import RidgeCV
 from transformer_lens import HookedTransformer
-from scale_config import WORD_SETS, FRAMES
+from scale_config import WORD_SETS, FRAMES, EVAL_FRAMES
 
 
 def hook_name(layer):
@@ -104,7 +104,7 @@ def main():
                 shifts = lambdas * span
                 for draw in range(-1, args.random_draws):
                     v = vector if draw == -1 else random_direction(model.cfg.d_model, args.seed + 1000 + layer * 10000 + draw)
-                    result = evaluate(model, FRAMES, layer, v, shifts, words, ranks, args.batch_size)
+                    result = evaluate(model, EVAL_FRAMES, layer, v, shifts, words, ranks, args.batch_size)
                     print(layer, name, draw, 'delta', float((result['e_tier'][:, 40] - result['e_tier'][:, 20]).mean()), flush=True)
 
 
