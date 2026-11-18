@@ -84,7 +84,7 @@ def plot_results(run_dir, layer, name, lambdas, runs, tiers):
         ax.legend(fontsize=7)
     conditional = learned['tier_probability'] / learned['mass'][..., None]
     for t, tier in enumerate(tiers):
-        axes[2].plot(lambdas, conditional[..., t].mean(0), label='/'.join(tier))
+        axes[2].plot(lambdas, conditional[..., t].mean(0), label=f'tier {t}: {tier[0]}')
     axes[2].set_title('Tier probability conditional on scale words')
     axes[2].legend(fontsize=6)
     for ax in axes:
@@ -119,6 +119,10 @@ def main():
                 'status': 'running'}
     (run_dir / 'metadata.json').write_text(json.dumps(metadata, indent=2))
     print('Run folder:', run_dir, flush=True)
+    source_dir = run_dir / "source"
+    source_dir.mkdir()
+    for filename in ["steering_probe.py", "scale_config.py"]:
+        (source_dir / filename).write_text(Path(__file__).with_name(filename).read_text())
     summaries = []
     torch.manual_seed(args.seed)
     device = 'cuda' if torch.cuda.is_available() else 'mps' if torch.backends.mps.is_available() else 'cpu'

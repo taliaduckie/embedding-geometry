@@ -96,3 +96,56 @@ embedding-geometry/
 ├── results/                  # saved per-model results (ignored)
 └── requirements.txt
 ```
+
+## Held-out steering evaluation
+
+The original script above preserves the exploratory experiments. For equal-norm
+random controls and new evaluation contexts, run the standalone harness:
+
+```bash
+python src/steering_probe.py
+python src/steering_probe.py --word-set intensifier_7tier
+python src/summarize_steering.py results/steering/<run-folder>
+```
+
+Defaults: GPT-2 small, layers 3/6/9/12, 61 coefficients from -3 to +3,
+30 seeded random directions per learned direction, and 20 frozen new contexts.
+Use `--layers 6` for a narrower run and `--batch-size 8` to reduce memory use.
+Directions and scale spans use only the 12 training contexts in
+`src/scale_config.py`. Each random control receives the same signed shift
+magnitudes as its learned comparator; random vectors are shared across the two
+comparators within a layer. The two comparators can have different spans.
+
+Each unique folder includes configuration, versions, model configuration,
+source commit/status, incremental summaries, plots, and compressed numerical
+arrays. Arrays retain context × coefficient measurements; word/tier probability
+arrays have an additional final word/tier axis. Draw -1 is learned; 0–29 are
+random. Vectors and actual shifts are saved. `metadata.json` marks a run complete
+only after all comparisons finish; partial runs remain marked running.
+
+Plots show the mean learned curve against the 5th–95th percentiles across random
+directions (not confidence intervals), plus conditional tier probability.
+Summaries assess increasing behavior over -1 to +1, allowing individual downward
+steps up to 2% of that context's response range. These are descriptive controls,
+not evidence of fluency or a formal test across models. Examine probability mass
+alongside conditional expected tier; neither establishes natural continuations.
+
+To check saved accelerator results against CPU at -1, 0, and +1:
+
+```bash
+python src/verify_steering_backend.py results/steering/<run-folder> --layer 3 --direction probe
+```
+
+Expected tier uses equally spaced ordinal labels over this chosen vocabulary;
+it is not a calibrated measure of perceived intensity. A tier's probability is
+the sum over its listed synonyms. Interior probability peaks are descriptive and
+do not by themselves establish a sequence of intermediate semantic states.
+
+
+The 2026-11-17 held-out run is complete. The mean-difference direction at layer 9
+moves expected tier by 1.781 from -1 to +1; all 20 evaluation contexts increase
+and exceed their matched random-control 95th percentile. The layer-6 seven-tier
+sensitivity check retains the effect. This supports intensity control over the
+selected next-token adjective distribution; continuation fluency remains untested.
+See [the full results](docs/STEERING_RESULTS_2026-11-17.md) for every layer,
+weaker probe results, numerical evidence, and CPU agreement checks.

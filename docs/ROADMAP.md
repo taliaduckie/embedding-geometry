@@ -95,3 +95,18 @@ Order matters: debug the harness on cheap models before paying for GPU time.
 - [ ] One hour of literature search: "scalar adjective" with "steering" or
       "activation patching", 2024-26.
 - [ ] Ask someone with geometry or topology background to read the draft.
+
+
+## Held-out steering harness (2026-11-17)
+
+- [x] Add a standalone steering runner; preserve the exploratory experiments.
+- [x] Match random perturbation norms to each learned direction, 30 draws each.
+- [x] Freeze 20 evaluation contexts; fit directions and spans on training only.
+- [x] Save per-context word/tier probabilities, diagnostics, vectors, shifts,
+      configuration, versions and source state in unique run folders.
+- [x] Verify norm matching, context separation, batching and readout consistency.
+- [x] Complete GPT-2 small sweep and record all four layers, without selecting
+      a winning layer after seeing results. See STEERING_RESULTS_2026-11-17.md.
+- [x] Repeat layer 6 with the seven-tier scheme as a sensitivity analysis.
+      Both learned directions increase intensity in all 20 held-out contexts.
+- [ ] Evaluate actual continuations; current readouts do not establish fluency.

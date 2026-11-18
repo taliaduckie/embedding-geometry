@@ -45,5 +45,18 @@ class SteeringTests(unittest.TestCase):
         np.testing.assert_allclose(a['kl'][:, 1], 0)
         self.assertTrue((np.diff(a['e_tier'], axis=1) > 0).all())
 
+
+class SummaryTests(unittest.TestCase):
+    def test_partial_comparisons_excluded(self):
+        import json
+        import tempfile
+        from summarize_steering import summarize
+        with tempfile.TemporaryDirectory() as tmp:
+            run = Path(tmp)
+            meta = dict(status='running', model='test', word_set='test', eval_frames=['a'], random_draws=30)
+            (run / 'metadata.json').write_text(json.dumps(meta))
+            (run / 'summary.json').write_text(json.dumps([dict(layer=3, direction='probe', draw=-1)]))
+            self.assertEqual(summarize(run)['comparisons'], [])
+
 if __name__ == '__main__':
     unittest.main()
