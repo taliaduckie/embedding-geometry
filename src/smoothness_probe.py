@@ -88,20 +88,7 @@ SEED = 0
 # (A, B) pairs to interpolate. the last is a control across the semantic gap.
 PAIRS = [("good", "excellent"), ("okay", "perfect"), ("good", "purple")]
 
-FRAMES = [
-    "The movie was",
-    "Honestly, the food was",
-    "I thought the concert was",
-    "Overall, the hotel was",
-    "The service tonight was",
-    "My first impression was that the book was",
-    "Everyone agreed the performance was",
-    "The new album is",
-    "To be fair, the coffee was",
-    "Her presentation was",
-    "In my opinion, the game was",
-    "The ending of the show was",
-]
+
 # ------------------------------------------------------------------------------
 
 if torch.cuda.is_available():
@@ -112,7 +99,20 @@ else:
     device = "cpu"
 
 model = HookedTransformer.from_pretrained_no_processing(MODEL_NAME, device=device)
-_LAYERS = model.cfg.n_layers
+if RANDOM_BASELINE:
+    torch.manual_seed(SEED)
+    model.init_weights()
+    # TransformerLens init_weights only redraws parameters named W_*. biases
+    # (b_Q, b_K, b_V, b_O, b_in, b_out, b_U) and LayerNorm scale/shift keep
+    # their PRETRAINED values, so the "untrained" model isn't. reset them.
+    with torch.no_grad():
+        for n, p in model.named_parameters():
+            if "W_" not in n:
+                p.fill_(1.0) if n.endswith(".w") else p.zero_()
+    n_bias = sum(1 for n, _ in model.named_parameters() if "W_" not in n)
+    print(f"RANDOM BASELINE: weights re-initialized, {n_bias} bias/LN params reset")
+
+N_LAYERS = model.cfg.n_layers
 D = model.cfg.d_model
 N_POINTS = N_LAYERS + 1  # index 0 = embeddings, index k = output of block k-1
 SHOW_LAYERS = sorted({0, N_LAYERS // 4, N_LAYERS // 2, 3 * N_LAYERS // 4, N_LAYERS})

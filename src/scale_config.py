@@ -1,4 +1,4 @@
-"""Shared, fixed word tiers and training contexts."""
+"""Shared fixed word tiers, training contexts and held-out contexts."""
 
 WORD_SETS = {
     "intensifier": [
@@ -26,20 +26,20 @@ WORD_SETS = {
                               "fantastic", "perfect"]],
 }
 
-if RANDOM_BASELINE:
-    torch.manual_seed(SEED)
-    model.init_weights()
-    # TransformerLens init_weights only redraws parameters named W_*. biases
-    # (b_Q, b_K, b_V, b_O, b_in, b_out, b_U) and LayerNorm scale/shift keep
-    # their PRETRAINED values, so the "untrained" model isn't. reset them.
-    with torch.no_grad():
-        for n, p in model.named_parameters():
-            if "W_" not in n:
-                p.fill_(1.0) if n.endswith(".w") else p.zero_()
-    n_bias = sum(1 for n, _ in model.named_parameters() if "W_" not in n)
-    print(f"RANDOM BASELINE: weights re-initialized, {n_bias} bias/LN params reset")
-
-N
+FRAMES = [
+    "The movie was",
+    "Honestly, the food was",
+    "I thought the concert was",
+    "Overall, the hotel was",
+    "The service tonight was",
+    "My first impression was that the book was",
+    "Everyone agreed the performance was",
+    "The new album is",
+    "To be fair, the coffee was",
+    "Her presentation was",
+    "In my opinion, the game was",
+    "The ending of the show was",
+]
 
 # Frozen before the first held-out run. Directions and spans use FRAMES only.
 EVAL_FRAMES = [
