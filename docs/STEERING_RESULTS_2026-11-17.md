@@ -57,6 +57,37 @@ Scale mass, entropy and KL remain diagnostics rather than fluency measurements.
 Final-layer steering also changes logits directly through the final normalization
 and unembedding, so that layer alone cannot demonstrate downstream processing.
 
+## What an equal-displacement follow-up would test
+
+Expected tier is conditional on the next token being one of the selected
+adjectives. The scale mass is the unconditional probability that such a token
+is selected. At layer 9, for example, mean-diff increased conditional expected
+tier by 1.781 from −1 to +1; scale mass increased from 0.029 to 0.077 (0.048
+without steering). Those are different quantities. This result does not tell us
+how often an unrestricted continuation would express the intended intensity.
+To inspect how much probability moves to a tier in the full vocabulary, report
+the saved per-context `tier_probability` directly, alongside `mass` and
+`e_tier`. Do not multiply separately averaged mass and conditional tier
+probabilities: that drops their covariance across contexts.
+
+The random controls match each learned direction's displacement, not the
+displacement of the other learned direction. At layer 9, λ = 1 corresponds
+to about 24.3 residual-stream units for the probe and 61.4 for mean-diff.
+The existing comparison therefore does not establish which direction is
+more effective at the same norm.
+
+For a future run, freeze the same evaluation frames, model, layer and word
+set, and choose one shared signed grid in residual-stream units before
+examining outcomes (for example, use the smaller of the two training-derived
+spans as the common maximum absolute displacement). Apply those same signed
+shifts to both unit directions and to the same seeded unit random directions.
+Record per-context changes in conditional expected tier and in scale mass from
+the unsteered baseline. Also compare unconditional tier probabilities and report
+the paired difference between directions at each displacement. This controls
+intervention size; a separate lexical or model holdout would still be needed
+for broader generalization. These measurements are not in the checked-in
+aggregate and have not been run.
+
 ## Verification and artifacts
 
 Four automated tests pass: equal displacement norms and deterministic random
