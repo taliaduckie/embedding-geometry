@@ -149,3 +149,21 @@ sensitivity check retains the effect. This supports intensity control over the
 selected next-token adjective distribution; continuation fluency remains untested.
 See [the full results](docs/STEERING_RESULTS_2026-11-17.md) for every layer,
 weaker probe results, numerical evidence, and CPU agreement checks.
+
+## Reuse and verification
+
+The [checked-in held-out summary](docs/steering_results_2026-11-17.json)
+is a compact results artifact. The local run directories and figures
+described above are not shipped with a fresh clone. Preserve the original
+run's metadata, dependency versions, source commit and plots together when
+sharing a fuller artifact; do not recreate missing provenance from guesses.
+
+To test the summarizer without downloading model weights, install NumPy and run:
+
+```sh
+python -m unittest discover -s tests -p test_summary.py -v
+```
+
+To include the fake-model steering tests, install the project requirements
+and run `python -m unittest discover -s tests -v`. The tests do not download
+model weights.
