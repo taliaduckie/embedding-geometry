@@ -12,6 +12,31 @@ from summarize_steering import summarize
 
 
 class SavedSummaryTest(unittest.TestCase):
+    def test_equal_displacement_comparison_uses_shared_endpoints(self):
+        with TemporaryDirectory() as tmp:
+            run = Path(tmp)
+            shifts = np.linspace(-2, 2, 9)
+            meta = dict(status="complete", model="synthetic", word_set="fixture",
+                        eval_frames=["a", "b"], random_draws=1,
+                        equal_displacement=True, lambdas=(shifts / 2).tolist())
+            (run / "metadata.json").write_text(json.dumps(meta))
+            (run / "summary.json").write_text(json.dumps([
+                dict(layer=9, direction="probe", draw=-1, mean_delta=4.0),
+                dict(layer=9, direction="probe", draw=0, mean_delta=1.0),
+            ]))
+            learned = np.tile(shifts, (2, 1))
+            tiers = np.full((2, 9, 3), .2)
+            for draw, e in ((-1, learned), (0, learned / 4)):
+                np.savez(run / f"layer9_probe_{draw}.npz", e_tier=e,
+                         tier_probability=tiers, mass=tiers.sum(-1))
+            np.savez(run / "layer9_paired.npz", shifts=shifts,
+                     mean_diff_minus_probe_e_tier_change=learned)
+            report = summarize(run)
+            self.assertEqual(report["comparisons"][0]["contexts_above_random_95"], 2)
+            paired = report["equal_displacement"]["layer9"]
+            self.assertEqual(paired["shifts"], shifts.tolist())
+            self.assertEqual(paired["mean_diff_minus_probe_e_tier_change"], shifts.tolist())
+
     def test_complete_comparison(self):
         with TemporaryDirectory() as tmp:
             run = Path(tmp)

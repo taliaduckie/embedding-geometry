@@ -5,7 +5,7 @@ from types import SimpleNamespace
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
 import numpy as np
 import torch
-from steering_probe import directions, evaluate, random_direction
+from steering_probe import directions, evaluate, paired_readouts, random_direction, shared_displacements
 from scale_config import FRAMES, EVAL_FRAMES
 
 class FakeModel:
@@ -30,6 +30,31 @@ class SteeringTests(unittest.TestCase):
             v = random_direction(24, seed)
             torch.testing.assert_close((shifts[:, None] * v).norm(dim=-1), shifts.abs())
             torch.testing.assert_close(v, random_direction(24, seed))
+    def test_shared_grid_uses_smaller_training_span(self):
+        shifts = shared_displacements({'probe': 2.0, 'mean-diff': 5.0})
+        np.testing.assert_allclose(shifts, np.linspace(-2, 2, 9))
+        for vector in (random_direction(16, 0), random_direction(16, 1)):
+            torch.testing.assert_close(
+                (torch.from_numpy(shifts)[:, None] * vector).norm(dim=-1),
+                torch.from_numpy(abs(shifts)))
+        with self.assertRaises(ValueError):
+            shared_displacements({'probe': 0.0, 'mean-diff': 5.0})
+
+    def test_paired_readouts_use_each_context_baseline(self):
+        shifts = np.array([-3., 0., 3.])
+        probe = dict(e_tier=np.array([[1., 2., 3.], [5., 6., 7.]]))
+        mean_diff = dict(e_tier=np.array([[3., 5., 7.], [3., 3., 4.]]))
+        for result in (probe, mean_diff):
+            result['mass'] = result['e_tier'] / 10
+            result['tier_probability'] = (result['mass'][..., None] *
+                                          np.array([.25, .75]))
+        paired = paired_readouts(probe, mean_diff, shifts)
+        np.testing.assert_allclose(paired['mean_diff_minus_probe_e_tier_change'],
+                                   [[-1., 0., 1.], [1., 0., 0.]])
+        np.testing.assert_allclose(
+            paired['mean_diff_minus_probe_tier_probability_change'].sum(-1),
+            paired['mean_diff_minus_probe_mass_change'], atol=1e-14)
+
     def test_raw_direction_and_readouts(self):
         ranks = np.array([0, 1, 2])
         acts = torch.tensor([[[0., 1., 1.], [1., 2., 1.], [2., 3., 1.]]] * 3)

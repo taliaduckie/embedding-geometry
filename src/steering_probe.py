@@ -72,25 +72,48 @@ def evaluate(model, frames, layer, vector, shifts, words, ranks, batch_size):
     return {key: np.stack([r[key] for r in records]) for key in records[0]}
 
 
-def plot_results(run_dir, layer, name, lambdas, runs, tiers):
+def shared_displacements(spans):
+    if not spans or not all(np.isfinite(span) and span > 0 for span in spans.values()):
+        raise ValueError("Training spans must be finite and positive")
+    return np.linspace(-1, 1, 9) * min(spans.values())
+
+
+def paired_readouts(probe, mean_diff, shifts):
+    zero = np.flatnonzero(shifts == 0)
+    if len(zero) != 1:
+        raise ValueError("Expected exactly one zero displacement")
+    paired = {}
+    for key in ('e_tier', 'mass', 'tier_probability'):
+        p, m = probe[key], mean_diff[key]
+        p = p - p[:, zero, ...]
+        m = m - m[:, zero, ...]
+        paired[f'probe_{key}_change'] = p
+        paired[f'mean_diff_{key}_change'] = m
+        paired[f'mean_diff_minus_probe_{key}_change'] = m - p
+    return paired
+
+
+def plot_results(run_dir, layer, name, x, runs, tiers, equal_displacement=False):
     learned, random = runs[0], runs[1:]
     fig, axes = plt.subplots(1, 3, figsize=(15, 4))
     for ax, key in zip(axes[:2], ['e_tier', 'mass']):
         curves = np.stack([r[key].mean(0) for r in random])
         lo, hi = np.quantile(curves, [.05, .95], axis=0)
-        ax.fill_between(lambdas, lo, hi, color='gray', alpha=.3, label='random 5–95% (directions)')
-        ax.plot(lambdas, learned[key].mean(0), label=name)
+        ax.fill_between(x, lo, hi, color='gray', alpha=.3, label='random 5–95% (directions)')
+        ax.plot(x, learned[key].mean(0), label=name)
         ax.set_title(key)
         ax.legend(fontsize=7)
     conditional = learned['tier_probability'] / learned['mass'][..., None]
     for t, tier in enumerate(tiers):
-        axes[2].plot(lambdas, conditional[..., t].mean(0), label=f'tier {t}: {tier[0]}')
+        axes[2].plot(x, conditional[..., t].mean(0), label=f'tier {t}: {tier[0]}')
     axes[2].set_title('Tier probability conditional on scale words')
     axes[2].legend(fontsize=6)
     for ax in axes:
-        ax.set_xlabel('lambda (training span units)')
-        ax.axvline(-1, color='gray', linestyle=':')
-        ax.axvline(1, color='gray', linestyle=':')
+        ax.set_xlabel('Residual-stream displacement' if equal_displacement
+                      else 'lambda (training span units)')
+        if not equal_displacement:
+            ax.axvline(-1, color='gray', linestyle=':')
+            ax.axvline(1, color='gray', linestyle=':')
     fig.suptitle(f'Layer {layer}: {name}; {len(EVAL_FRAMES)} held-out contexts')
     fig.tight_layout()
     fig.savefig(run_dir / f'layer{layer}_{name}.png', dpi=150)
@@ -106,6 +129,9 @@ def main():
     parser.add_argument('--batch-size', type=int, default=8)
     parser.add_argument('--layers', type=int, nargs='+')
     parser.add_argument('--output', type=Path, default=Path('results/steering'))
+    parser.add_argument('--equal-displacement', action='store_true',
+                        help='compare both learned directions and matched random controls on one shared signed grid')
+    parser.add_argument('--revision', help='Hugging Face revision for model weights and tokenizer')
     args = parser.parse_args()
     if args.random_draws < 1 or args.batch_size < 1:
         parser.error('random draws and batch size must be positive')
@@ -127,7 +153,8 @@ def main():
     torch.manual_seed(args.seed)
     device = 'cuda' if torch.cuda.is_available() else 'mps' if torch.backends.mps.is_available() else 'cpu'
     with torch.inference_mode():
-        model = HookedTransformer.from_pretrained_no_processing(args.model, device=device)
+        kwargs = {'revision': args.revision} if args.revision is not None else {}
+        model = HookedTransformer.from_pretrained_no_processing(args.model, device=device, **kwargs)
         model.eval()
         metadata.update(device=device, model_config=model.cfg.to_dict())
         (run_dir / 'metadata.json').write_text(json.dumps(metadata, indent=2, default=str))
@@ -139,7 +166,9 @@ def main():
                                         3 * model.cfg.n_layers // 4, model.cfg.n_layers})
         assert all(1 <= layer <= model.cfg.n_layers for layer in layers)
         lambdas = np.linspace(-3, 3, 61)
-        metadata.update(layers=layers, lambdas=lambdas.tolist(), words=words, ranks=ranks.tolist())
+        metadata.update(layers=layers, words=words, ranks=ranks.tolist(),
+                        lambdas=(np.linspace(-1, 1, 9) if args.equal_displacement
+                                 else lambdas).tolist())
         (run_dir / 'metadata.json').write_text(json.dumps(metadata, indent=2, default=str))
         for layer in layers:
             collected = []
@@ -151,34 +180,54 @@ def main():
                 collected.append(cache[hook_name(layer)][:, -1].float().cpu())
             acts = torch.stack(collected)
             means = acts.mean(0)
-            for name, vector in directions(acts, ranks).items():
-                span = float((means[ranks == ranks.max()].mean(0) -
-                              means[ranks == ranks.min()].mean(0)) @ vector)
-                assert span > 0
-                # Random controls receive precisely the learned direction's shifts.
-                shifts = lambdas * span
+            learned = directions(acts, ranks)
+            extremes = means[ranks == ranks.max()].mean(0) - means[ranks == ranks.min()].mean(0)
+            spans = {name: float(extremes @ vector) for name, vector in learned.items()}
+            assert all(np.isfinite(span) and span > 0 for span in spans.values())
+            # Retain the original grid in the default mode. In the follow-up, all
+            # directions share a grid bounded by the smaller training-only span.
+            shared_shifts = shared_displacements(spans) if args.equal_displacement else None
+            grid = np.linspace(-1, 1, 9) if args.equal_displacement else lambdas
+            matched_random = {}
+            learned_runs = {}
+            for name, vector in learned.items():
+                span = spans[name]
+                shift_span = min(spans.values()) if args.equal_displacement else span
+                shifts = shared_shifts if args.equal_displacement else grid * shift_span
                 runs = []
                 for draw in range(-1, args.random_draws):
                     v = vector if draw == -1 else random_direction(model.cfg.d_model, args.seed + 1000 + layer * 10000 + draw)
-                    result = evaluate(model, EVAL_FRAMES, layer, v, shifts, words, ranks, args.batch_size)
+                    if args.equal_displacement and draw in matched_random:
+                        result = matched_random[draw]
+                    else:
+                        result = evaluate(model, EVAL_FRAMES, layer, v, shifts, words, ranks, args.batch_size)
+                        if args.equal_displacement and draw >= 0:
+                            matched_random[draw] = result
+                    if draw == -1:
+                        learned_runs[name] = result
                     np.savez_compressed(run_dir / f'layer{layer}_{name}_{draw}.npz',
-                                        **result, vector=v.numpy(), shifts=shifts, lambdas=lambdas)
+                                        **result, vector=v.numpy(), shifts=shifts, lambdas=grid)
                     runs.append(result)
                     e = result['e_tier']
-                    delta = e[:, 40] - e[:, 20]
-                    # Signed increasing monotonicity, evaluated within the +/-1 span.
-                    diffs = np.diff(e[:, 20:41], axis=1)
-                    tolerance = .02 * np.ptp(e[:, 20:41], axis=1)[:, None]
+                    lo, mid, hi = (0, len(grid)//2, len(grid)-1) if args.equal_displacement else (20, 30, 40)
+                    delta = e[:, hi] - e[:, lo]
+                    diffs = np.diff(e[:, lo:hi + 1], axis=1)
+                    tolerance = .02 * np.ptp(e[:, lo:hi + 1], axis=1)[:, None]
                     row = dict(layer=layer, direction=name, draw=draw, span=span,
+                               comparison_span=shift_span,
                                mean_delta=float(delta.mean()), positive_contexts=int((delta > 0).sum()),
                                increasing_contexts=int((diffs >= -tolerance).all(axis=1).sum()),
-                               mass_minus1=float(result['mass'][:, 20].mean()),
-                               mass_zero=float(result['mass'][:, 30].mean()),
-                               mass_plus1=float(result['mass'][:, 40].mean()))
+                               mass_minus1=float(result['mass'][:, lo].mean()),
+                               mass_zero=float(result['mass'][:, mid].mean()),
+                               mass_plus1=float(result['mass'][:, hi].mean()))
                     summaries.append(row)
                     (run_dir / 'summary.json').write_text(json.dumps(summaries, indent=2))
                     print(layer, name, draw, 'delta', row['mean_delta'], flush=True)
-                plot_results(run_dir, layer, name, lambdas, runs, tiers)
+                plot_results(run_dir, layer, name, shifts if args.equal_displacement else grid,
+                             runs, tiers, args.equal_displacement)
+            if args.equal_displacement:
+                paired = paired_readouts(learned_runs['probe'], learned_runs['mean-diff'], shifts)
+                np.savez_compressed(run_dir / f'layer{layer}_paired.npz', shifts=shifts, **paired)
     metadata['status'] = 'complete'
     (run_dir / 'metadata.json').write_text(json.dumps(metadata, indent=2, default=str))
 

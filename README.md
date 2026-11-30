@@ -115,6 +115,10 @@ Directions and scale spans use only the 12 training contexts in
 `src/scale_config.py`. Each random control receives the same signed shift
 magnitudes as its learned comparator; random vectors are shared across the two
 comparators within a layer. The two comparators can have different spans.
+Use `--equal-displacement` to put both comparators and all random controls on
+a shared nine-point grid bounded by the smaller training span. This mode
+also saves per-context paired changes in conditional tier, scale mass and
+unconditional tier probabilities.
 
 Each unique folder includes configuration, versions, model configuration,
 source commit/status, incremental summaries, plots, and compressed numerical
@@ -149,6 +153,8 @@ sensitivity check retains the effect. This supports intensity control over the
 selected next-token adjective distribution; continuation fluency remains untested.
 See [the full results](docs/STEERING_RESULTS_2026-11-17.md) for every layer,
 weaker probe results, numerical evidence, and CPU agreement checks.
+A [layer-9 matched-displacement follow-up](docs/STEERING_EQUAL_DISPLACEMENT_2026-11-30.md)
+compares the two directions at the same residual-stream norm.
 
 ## Reuse and verification
 

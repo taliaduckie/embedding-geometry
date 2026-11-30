@@ -85,8 +85,22 @@ Record per-context changes in conditional expected tier and in scale mass from
 the unsteered baseline. Also compare unconditional tier probabilities and report
 the paired difference between directions at each displacement. This controls
 intervention size; a separate lexical or model holdout would still be needed
-for broader generalization. These measurements are not in the checked-in
-aggregate and have not been run.
+for broader generalization. These measurements are not in the November 17 checked-in aggregate; see the
+[separate matched-displacement report](STEERING_EQUAL_DISPLACEMENT_2026-11-30.md).
+
+To run the layer-9 comparison, use:
+
+```sh
+python src/steering_probe.py --equal-displacement --layers 9 --batch-size 9 \
+  --revision 607a30d783dfa663caf39e06633721c8d4cfcd7e
+python src/summarize_steering.py results/steering/<run-directory>
+```
+
+The follow-up uses nine signed grid points, seed zero and 30 random controls
+by default. The paired NPZ retains per-context baselined values and
+mean-diff-minus-probe differences; the JSON summary averages each matched
+difference over the same contexts. This is a descriptive one-layer,
+one-model comparison, not a test of fluency or model transfer.
 
 ## Verification and artifacts
 
