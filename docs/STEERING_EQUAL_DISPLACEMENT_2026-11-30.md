@@ -37,3 +37,7 @@ or generalization to other models and word sets.
 
 [Aggregate, paired curves, and run provenance](steering_equal_displacement_2026-11-30.json) ·
 [Run instructions](STEERING_RESULTS_2026-11-17.md#what-an-equal-displacement-follow-up-would-test)
+
+A [separate neutral-KL control](STEERING_NEUTRAL_KL_2026-12-02.md)
+matched output change on calibration prompts, but the match did not
+transfer to the neutral holdout.
