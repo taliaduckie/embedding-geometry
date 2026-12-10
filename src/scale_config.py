@@ -18,6 +18,11 @@ WORD_SETS = {
         ["amazing", "incredible", "fantastic"],
         ["perfect", "flawless"],
     ],
+    "quality_alternate": [
+        ["adequate", "acceptable", "satisfactory"],
+        ["notable", "impressive", "remarkable"],
+        ["exceptional", "extraordinary", "phenomenal"],
+    ],
     # valence spans two poles. if the model codes valence and extremeness
     # separately, this path folds into a V and inflates tortuosity. if you run
     # it, call the result a sentiment scale, not an intensifier scale.

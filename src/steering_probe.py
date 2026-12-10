@@ -123,7 +123,7 @@ def plot_results(run_dir, layer, name, x, runs, tiers, equal_displacement=False)
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--model', default='gpt2-small')
-    parser.add_argument('--word-set', choices=['intensifier', 'intensifier_7tier'], default='intensifier')
+    parser.add_argument('--word-set', choices=['intensifier', 'intensifier_7tier', 'quality_alternate'], default='intensifier')
     parser.add_argument('--random-draws', type=int, default=30)
     parser.add_argument('--seed', type=int, default=0)
     parser.add_argument('--batch-size', type=int, default=8)
