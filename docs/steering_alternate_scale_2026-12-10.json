@@ -1,0 +1,351 @@
+{
+  "run": "20261210T225853.227879Z-quality_alternate",
+  "status": "complete",
+  "model": "gpt2-small",
+  "word_set": "quality_alternate",
+  "contexts": 20,
+  "comparisons": [
+    {
+      "layer": 9,
+      "direction": "probe",
+      "draw": -1,
+      "span": 24.769790649414062,
+      "comparison_span": 24.769790649414062,
+      "mean_delta": 0.26189746357125726,
+      "positive_contexts": 19,
+      "increasing_contexts": 19,
+      "mass_minus1": 0.010043739184572657,
+      "mass_zero": 0.009458732490765277,
+      "mass_plus1": 0.008745999617448704,
+      "random_draws": 30,
+      "random_delta_5_95": [
+        -0.13702252249628735,
+        0.09131042185365373
+      ],
+      "random_absolute_delta_95": 0.13702252249628732,
+      "random_deltas_at_least_learned": 0,
+      "random_absolute_deltas_at_least_learned": 0,
+      "contexts_above_random_95": 16,
+      "intermediate_tiers_with_interior_peak": 3,
+      "intermediate_tier_context_pairs": 20
+    },
+    {
+      "layer": 9,
+      "direction": "mean-diff",
+      "draw": -1,
+      "span": 59.67864990234375,
+      "comparison_span": 24.769790649414062,
+      "mean_delta": 0.7218048894901794,
+      "positive_contexts": 20,
+      "increasing_contexts": 20,
+      "mass_minus1": 0.008003853956837325,
+      "mass_zero": 0.009458732490765277,
+      "mass_plus1": 0.014148635274495381,
+      "random_draws": 30,
+      "random_delta_5_95": [
+        -0.13702252249628735,
+        0.09131042185365373
+      ],
+      "random_absolute_delta_95": 0.13702252249628732,
+      "random_deltas_at_least_learned": 0,
+      "random_absolute_deltas_at_least_learned": 0,
+      "contexts_above_random_95": 19,
+      "intermediate_tiers_with_interior_peak": 12,
+      "intermediate_tier_context_pairs": 20
+    }
+  ],
+  "equal_displacement": {
+    "layer9": {
+      "shifts": [
+        -24.769790649414062,
+        -18.577342987060547,
+        -12.384895324707031,
+        -6.192447662353516,
+        0.0,
+        6.192447662353516,
+        12.384895324707031,
+        18.577342987060547,
+        24.769790649414062
+      ],
+      "probe_e_tier_change": [
+        -0.15618597149411576,
+        -0.11180072622372057,
+        -0.07071194636118591,
+        -0.033448253288904196,
+        0.0,
+        0.030022021361237182,
+        0.0571738404884415,
+        0.08216083934178685,
+        0.10571149207714152
+      ],
+      "mean_diff_e_tier_change": [
+        -0.4251711347422721,
+        -0.32063888398560036,
+        -0.21184723387844634,
+        -0.10327673013944132,
+        0.0,
+        0.09346167287523627,
+        0.1742536575011664,
+        0.24165388469102295,
+        0.29663375474790726
+      ],
+      "mean_diff_minus_probe_e_tier_change": [
+        -0.26898516324815636,
+        -0.20883815776187986,
+        -0.1411352875172605,
+        -0.06982847685053714,
+        0.0,
+        0.06343965151399908,
+        0.11707981701272482,
+        0.15949304534923608,
+        0.19092226267076576
+      ],
+      "probe_mass_change": [
+        0.0005850066938073793,
+        0.0004171431430633729,
+        0.00027313245697878016,
+        0.00013890411378632557,
+        0.0,
+        -0.00015297814641971106,
+        -0.0003248057774380449,
+        -0.0005132404976348614,
+        -0.0007127328733165704
+      ],
+      "mean_diff_mass_change": [
+        -0.0014548785339279513,
+        -0.0014157030467115608,
+        -0.001163544750143929,
+        -0.0006919249897626601,
+        0.0,
+        0.0009050450940224917,
+        0.0020067067289108566,
+        0.003279754283882239,
+        0.004689902783730103
+      ],
+      "mean_diff_minus_probe_mass_change": [
+        -0.0020398852277353306,
+        -0.0018328461897749334,
+        -0.001436677207122709,
+        -0.0008308291035489858,
+        0.0,
+        0.0010580232404422026,
+        0.002331512506348902,
+        0.003792994781517102,
+        0.005402635657046673
+      ],
+      "probe_tier_probability_change": [
+        [
+          0.0014232082206580635,
+          -0.0004275752129037141,
+          -0.00041062631394697056
+        ],
+        [
+          0.0009841102514744871,
+          -0.000317787681515805,
+          -0.0002491794268953093
+        ],
+        [
+          0.0006040287361780498,
+          -0.00020700917271719888,
+          -0.00012388710648207185
+        ],
+        [
+          0.0002779136182204964,
+          -9.89823752908688e-05,
+          -4.002712914330325e-05
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          -0.00023526388847048933,
+          8.247475300758354e-05,
+          -1.890109568062709e-07
+        ],
+        [
+          -0.000433157928973163,
+          0.00014144584255274713,
+          -3.3093691017629724e-05
+        ],
+        [
+          -0.0005988195737466172,
+          0.0001721317907418247,
+          -8.655271463006974e-05
+        ],
+        [
+          -0.0007372507761999327,
+          0.0001726865197884745,
+          -0.00014816861690511332
+        ]
+      ],
+      "mean_diff_tier_probability_change": [
+        [
+          0.002272949867981633,
+          -0.0015679965505666902,
+          -0.0021598318513428943
+        ],
+        [
+          0.001546349696838259,
+          -0.0012380305365936092,
+          -0.0017240222069562102
+        ],
+        [
+          0.00093080125371449,
+          -0.0008682685211564841,
+          -0.0012260774827019354
+        ],
+        [
+          0.0004185939710263659,
+          -0.00045555657783178055,
+          -0.0006549623829572454
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          -0.0003365741400016765,
+          0.0004950914126900958,
+          0.000746527821334072
+        ],
+        [
+          -0.0006029379774522614,
+          0.0010223058391593304,
+          0.0015873388672037864
+        ],
+        [
+          -0.0008107278037483609,
+          0.0015713768623497482,
+          0.0025191052252808515
+        ],
+        [
+          -0.0009707106069070742,
+          0.002129440982177215,
+          0.003531172408459962
+        ]
+      ],
+      "mean_diff_minus_probe_tier_probability_change": [
+        [
+          0.0008497416473235696,
+          -0.001140421337662976,
+          -0.0017492055373959238
+        ],
+        [
+          0.000562239445363772,
+          -0.000920242855077804,
+          -0.0014748427800609014
+        ],
+        [
+          0.00032677251753644027,
+          -0.0006612593484392853,
+          -0.0011021903762198633
+        ],
+        [
+          0.00014068035280586952,
+          -0.0003565742025409118,
+          -0.000614935253813942
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          -0.00010131025153118725,
+          0.00041261665968251226,
+          0.0007467168322908783
+        ],
+        [
+          -0.00016978004847909852,
+          0.0008808599966065832,
+          0.0016204325582214161
+        ],
+        [
+          -0.00021190823000174374,
+          0.0013992450716079237,
+          0.0026056579399109216
+        ],
+        [
+          -0.0002334598307071412,
+          0.0019567544623887404,
+          0.0036793410253650747
+        ]
+      ]
+    }
+  },
+  "run_provenance": {
+    "git_commit": "a30ac6d712106fadc533a6f2874f46848a14e917",
+    "git_status": "",
+    "revision": "607a30d783dfa663caf39e06633721c8d4cfcd7e",
+    "device": "cpu",
+    "versions": {
+      "torch": "2.8.0+cpu",
+      "transformer-lens": "3.9.0",
+      "numpy": "2.3.5",
+      "scipy": "1.17.0",
+      "scikit-learn": "1.8.0",
+      "matplotlib": "3.10.8"
+    },
+    "batch_size": 9,
+    "seed": 0,
+    "tiers": [
+      [
+        "adequate",
+        "acceptable",
+        "satisfactory"
+      ],
+      [
+        "notable",
+        "impressive",
+        "remarkable"
+      ],
+      [
+        "exceptional",
+        "extraordinary",
+        "phenomenal"
+      ]
+    ],
+    "train_frames": [
+      "The movie was",
+      "Honestly, the food was",
+      "I thought the concert was",
+      "Overall, the hotel was",
+      "The service tonight was",
+      "My first impression was that the book was",
+      "Everyone agreed the performance was",
+      "The new album is",
+      "To be fair, the coffee was",
+      "Her presentation was",
+      "In my opinion, the game was",
+      "The ending of the show was"
+    ],
+    "equivalent_github_tree_commit": "a6f9d73c159d899cfc98fb2b08dc62185b0588ff"
+  },
+  "paired_endpoint_differences_by_frame": {
+    "The craftsmanship of this chair is": 0.16112641754526136,
+    "After a week of use, I would say the camera is": 0.6835005049172006,
+    "As far as public transport goes, this route is": 0.5347570102269339,
+    "Judging by the final result, the renovation was": 0.40941398072556023,
+    "For a beginner, your technique is": 0.701009451455491,
+    "Compared with our expectations, the delivery was": 0.6504275346480524,
+    "What we received from the supplier was": 0.7705732335085348,
+    "Despite the limited budget, the animation was": 0.23550905608803407,
+    "Having tested both options, I think this design is": 0.5402643093115874,
+    "According to the reviewers, the translation is": 0.47076505250958894,
+    "When it comes to accuracy, this instrument is": 0.391548642339158,
+    "Given how little time they had, their work was": 0.42827084694203343,
+    "The quality of the stitching is": 0.7139848289664757,
+    "From a visitor's perspective, the exhibition is": 0.11463681035440665,
+    "If you ask the residents, the neighborhood is": 0.23736875004391056,
+    "Without considering the price, the furniture is": 0.5963957482591093,
+    "The way the team handled the emergency was": 0.37996952263280637,
+    "For everyday tasks, the battery life is": 0.5944677560293707,
+    "Taking everything into account, the workshop was": 0.3241499507416138,
+    "Although the packaging was plain, the product itself was": 0.2600091111333138
+  },
+  "paired_mean_diff_minus_probe_endpoint_change": 0.4599074259189221,
+  "positive_paired_differences": 20
+}

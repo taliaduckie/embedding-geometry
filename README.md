@@ -155,6 +155,8 @@ See [the full results](docs/STEERING_RESULTS_2026-11-17.md) for every layer,
 weaker probe results, numerical evidence, and CPU agreement checks.
 A [layer-9 matched-displacement follow-up](docs/STEERING_EQUAL_DISPLACEMENT_2026-11-30.md)
 compares the two directions at the same residual-stream norm.
+A [second, disjoint adjective scale](docs/STEERING_ALTERNATE_SCALE_2026-12-10.md)
+repeats the comparison after separate refits, keeping the original context split.
 
 ## Reuse and verification
 
