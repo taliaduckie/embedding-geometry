@@ -173,3 +173,12 @@ python -m unittest discover -s tests -p test_summary.py -v
 To include the fake-model steering tests, install the project requirements
 and run `python -m unittest discover -s tests -v`. The tests do not download
 model weights.
+
+## Document-blocked KL follow-up
+
+The [December 25 trade-off experiment](docs/DISRUPTION_TRADEOFF_2026-12-25.md)
+freezes three neutral KL budgets and verification on separate source documents.
+The midpoint fails the pre-specified two-sided verification criterion, so
+these are not results at demonstrably matched disruption. The equal-shift
+finding above is separate. The linked report contains the curve, per-prefix
+outputs, and reproduction instructions.
